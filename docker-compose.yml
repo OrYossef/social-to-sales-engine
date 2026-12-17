@@ -1,0 +1,47 @@
+services:
+  postgres:
+    # pgvector image so the same database serves the vector store in phase 2
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: socialsales
+      POSTGRES_USER: ${DB_USERNAME:-socialsales}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d socialsales"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/socialsales
+      DB_USERNAME: ${DB_USERNAME:-socialsales}
+      DB_PASSWORD: ${DB_PASSWORD}
+      REDIS_HOST: redis
+      META_APP_SECRET: ${META_APP_SECRET:?set META_APP_SECRET in .env}
+      META_VERIFY_TOKEN: ${META_VERIFY_TOKEN:?set META_VERIFY_TOKEN in .env}
+    ports:
+      - "8080:8080"
+
+volumes:
+  pgdata:

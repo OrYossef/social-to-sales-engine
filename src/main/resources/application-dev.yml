@@ -1,0 +1,4 @@
+# Local development against `docker compose up -d postgres redis`.
+logging:
+  level:
+    com.dreamisland.socialsales: DEBUG

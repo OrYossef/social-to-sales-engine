@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: social-to-sales-engine
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/socialsales}
+    username: ${DB_USERNAME:socialsales}
+    password: ${DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 500ms
+
+# Secrets: environment variables only. See .env.example.
+meta:
+  app-secret: ${META_APP_SECRET:}
+  verify-token: ${META_VERIFY_TOKEN:}
+
+ingestion:
+  idempotency-ttl: 24h
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
